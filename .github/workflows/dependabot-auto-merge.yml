@@ -1,14 +1,15 @@
 name: Dependabot Auto-Merge
 
 on:
-  workflow_dispatch:
-  schedule:
-    - cron: "0 3 * * *" # Daily, after Dependabot's run at midnight UTC
+  # Unlike pull_request, this runs main's copy of the workflow and can read the renovate environment
+  pull_request_target: # zizmor: ignore[dangerous-triggers] nothing from the PR is checked out or run
+    types: [opened, reopened]
 
 permissions: {}
 
 jobs:
   auto-merge:
+    if: github.event.pull_request.user.login == 'dependabot[bot]'
     runs-on: ubuntu-latest
     # Holds the GitHub App's key
     environment: renovate
@@ -23,12 +24,10 @@ jobs:
           permission-pull-requests: write
           permission-workflows: write
 
-      # Dependabot's PRs change .github/workflows, which GitHub refuses to let GITHUB_TOKEN merge,
-      # and runs that Dependabot triggers cannot read the GitHub App's key, so pick the PRs up from here.
+      # Dependabot's PRs change .github/workflows, which GitHub refuses to let GITHUB_TOKEN merge.
       # The ruleset on main holds each merge until the required checks pass
       - name: Enable auto-merge
-        run: |
-          gh pr list --repo "$GITHUB_REPOSITORY" --author app/dependabot --json number --jq '.[].number' |
-            xargs -r -n 1 gh pr merge --repo "$GITHUB_REPOSITORY" --auto --merge
+        run: gh pr merge --auto --merge "$PR_URL"
         env:
           GH_TOKEN: ${{ steps.app-token.outputs.token }}
+          PR_URL: ${{ github.event.pull_request.html_url }}
