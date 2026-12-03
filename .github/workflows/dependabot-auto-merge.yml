@@ -24,8 +24,8 @@ jobs:
           permission-pull-requests: write
           permission-workflows: write
 
-      # Dependabot's PRs change .github/workflows, which GitHub refuses to let GITHUB_TOKEN merge.
-      # The ruleset on main holds each merge until the required checks pass
+      # Use the App's token because GITHUB_TOKEN cannot merge Dependabot's PRs, which change .github/workflows.
+      # Merge with --auto because the PR has just opened and must wait for the ruleset's required checks
       - name: Enable auto-merge
         run: gh pr merge --auto --merge "$PR_URL"
         env:
