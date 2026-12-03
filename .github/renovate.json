@@ -5,7 +5,8 @@
   ],
   "enabledManagers": [
     "nix",
-    "custom.regex"
+    "custom.regex",
+    "github-actions"
   ],
   "nix": {
     "enabled": true
@@ -57,9 +58,10 @@
       "automerge": false
     },
     {
-      "description": "Wait as long as the Dependabot cooldown before a release can update a pin",
+      "description": "Wait a week before a release or an action tag can update a pin, so a compromised one has time to be pulled",
       "matchDatasources": [
-        "github-releases"
+        "github-releases",
+        "github-tags"
       ],
       "minimumReleaseAge": "7 days"
     },
