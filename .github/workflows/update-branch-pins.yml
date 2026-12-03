@@ -41,7 +41,6 @@ jobs:
           private-key: ${{ secrets.APP_PRIVATE_KEY }}
           permission-contents: write
           permission-pull-requests: write
-          # Rebuilding an open pin PR's branch on a newer main pushes main's workflow changes
           permission-workflows: write
 
       - name: Create Pull Request

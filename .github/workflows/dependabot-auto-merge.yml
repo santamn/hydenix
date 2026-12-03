@@ -1,7 +1,6 @@
 name: Dependabot Auto-Merge
 
 on:
-  # Unlike pull_request, this runs main's copy of the workflow and can read the renovate environment
   pull_request_target: # zizmor: ignore[dangerous-triggers] nothing from the PR is checked out or run
     types: [opened, reopened]
 

@@ -78,7 +78,6 @@ jobs:
         with:
           client-id: ${{ vars.APP_CLIENT_ID }}
           private-key: ${{ secrets.APP_PRIVATE_KEY }}
-          # What Renovate's GitHub platform docs ask of an App, without merge queues this repository does not use
           permission-administration: read
           permission-checks: write
           permission-statuses: write
