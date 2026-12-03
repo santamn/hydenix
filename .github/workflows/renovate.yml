@@ -79,7 +79,7 @@ jobs:
           client-id: ${{ vars.APP_CLIENT_ID }}
           private-key: ${{ secrets.APP_PRIVATE_KEY }}
           permission-administration: read
-          permission-checks: write
+          permission-checks: read
           permission-statuses: write
           permission-contents: write
           permission-vulnerability-alerts: read
