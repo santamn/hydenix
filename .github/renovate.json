@@ -34,18 +34,6 @@
       "datasourceTemplate": "github-releases",
       "depNameTemplate": "{{depOwner}}/{{depRepo}}",
       "versioningTemplate": "loose"
-    },
-    {
-      "customType": "regex",
-      "depTypeTemplate": "nix-flake-inputs",
-      "managerFilePatterns": [
-        "/flake\\.nix$/"
-      ],
-      "matchStrings": [
-        "(?<depName>\\w+)\\.url = \"github:(?<packageName>[a-zA-Z-]+\/[a-zA-Z-]+)\/(?<currentValue>v?\\d+\\.\\d+\\.\\d+)\";"
-      ],
-      "datasourceTemplate": "github-releases",
-      "versioningTemplate": "semver"
     }
   ],
   "packageRules": [
@@ -74,21 +62,6 @@
         "executionMode": "update",
         "fileFilters": [
           "pkgs/**/*.nix"
-        ]
-      }
-    },
-    {
-      "matchDepTypes": [
-        "nix-flake-inputs"
-      ],
-      "postUpgradeTasks": {
-        "commands": [
-          "nix flake lock"
-        ],
-        "workingDirTemplate": "{{{packageFileDir}}}",
-        "executionMode": "update",
-        "fileFilters": [
-          "**/flake.lock"
         ]
       }
     }
