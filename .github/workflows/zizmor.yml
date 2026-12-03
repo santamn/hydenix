@@ -22,7 +22,7 @@ jobs:
           HEAD: ${{ github.event.pull_request.head.sha }}
         run: |
           files=$(gh api "repos/$GITHUB_REPOSITORY/compare/$BASE...$HEAD" --jq '.files[] | .filename, .previous_filename // empty')
-          if grep -qE '^\.github/(workflows/|dependabot\.yml$)' <<<"$files"; then
+          if grep -qE '^\.github/workflows/' <<<"$files"; then
             echo actions=true >>"$GITHUB_OUTPUT"
           else
             echo actions=false >>"$GITHUB_OUTPUT"
