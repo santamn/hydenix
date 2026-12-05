@@ -11,7 +11,7 @@ jobs:
   update-branch-pins:
     runs-on: ubuntu-latest
     # Holds the GitHub App's key
-    environment: renovate
+    environment: bot
     # The PR is pushed, opened and merged with the GitHub App's token, so GITHUB_TOKEN only needs to check out
     permissions:
       contents: read

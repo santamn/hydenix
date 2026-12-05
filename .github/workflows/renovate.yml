@@ -60,7 +60,7 @@ jobs:
     # Skip Renovate's PRs: one that bumps an action in this file would hand the App key to the new version before review
     if: ${{ !cancelled() && !startsWith(github.head_ref, 'renovate/') && needs.changes.outputs.runner != 'false' }}
     runs-on: ubuntu-latest
-    environment: renovate
+    environment: bot
     # Renovate writes with the GitHub App's token, so GITHUB_TOKEN only needs to check out
     permissions:
       contents: read
