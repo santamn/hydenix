@@ -14,8 +14,7 @@
   "automerge": true,
   "lockFileMaintenance": {
     "enabled": true,
-    "schedule": [],
-    "automerge": true
+    "schedule": []
   },
   "ignorePaths": [
     "**/hydenix-themes/**",
