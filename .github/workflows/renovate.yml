@@ -9,7 +9,7 @@ on:
 permissions: {}
 
 env:
-  # Renovate does not update this value, so raise it by hand for a new major version.
+  # renovate: datasource=docker depName=ghcr.io/renovatebot/renovate
   RENOVATE_VERSION: "45"
 
 jobs:
