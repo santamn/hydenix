@@ -35,7 +35,7 @@ jobs:
             echo config=false >>"$GITHUB_OUTPUT"
           fi
           # The dry run reads renovate.json from main, so on a PR it only tests how Renovate is launched
-          if grep -qE '^\.github/(renovate-entrypoint\.sh|workflows/renovate\.yml)$' <<<"$files"; then
+          if grep -qE '^\.github/workflows/renovate\.yml$' <<<"$files"; then
             echo runner=true >>"$GITHUB_OUTPUT"
           else
             echo runner=false >>"$GITHUB_OUTPUT"
@@ -69,6 +69,8 @@ jobs:
         with:
           persist-credentials: false
 
+      - uses: cachix/install-nix-action@382a9ed9481c7c1f94f68b72ef105b3417c73877 # v32.1.0
+
       - name: Create GitHub App token
         id: app-token
         uses: actions/create-github-app-token@f418cff399f7aef4c2f0ad47e25ca7a6abbdd6fc # v3.4.0
@@ -89,11 +91,15 @@ jobs:
         with:
           token: ${{ steps.app-token.outputs.token }}
           renovate-version: ${{ env.RENOVATE_VERSION }}
-          docker-cmd-file: .github/renovate-entrypoint.sh
-          docker-user: root
+          docker-volumes: >-
+            /tmp:/tmp;
+            /nix:/nix:ro;
+            /etc/nix:/etc/nix:ro;
+            /nix/var/nix/profiles/default/bin/nix:/usr/local/bin/nix:ro
         env:
           RENOVATE_REPOSITORIES: ${{ github.repository }}
           RENOVATE_ONBOARDING: "false"
           RENOVATE_ALLOWED_COMMANDS: '["^nix run \\.#update-hashes$"]'
+          RENOVATE_BINARY_SOURCE: global
           LOG_LEVEL: debug
           RENOVATE_DRY_RUN: ${{ github.event_name == 'pull_request' && 'full' || '' }}
