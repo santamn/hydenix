@@ -8,6 +8,10 @@ on:
 
 permissions: {}
 
+env:
+  # Renovate does not update this value, so raise it by hand for a new major version.
+  RENOVATE_VERSION: "45"
+
 jobs:
   changes:
     if: github.event_name == 'pull_request'
@@ -47,12 +51,8 @@ jobs:
         with:
           persist-credentials: false
 
-      - uses: cachix/install-nix-action@382a9ed9481c7c1f94f68b72ef105b3417c73877 # v32.1.0
-        with:
-          nix_path: nixpkgs=channel:nixos-unstable
-
       - name: Validate renovate config
-        run: nix-shell -p renovate --run "renovate-config-validator --strict"
+        run: docker run --rm -v "$PWD:/usr/src/app:ro" "ghcr.io/renovatebot/renovate:$RENOVATE_VERSION" renovate-config-validator --strict
 
   renovate-local:
     needs: changes
@@ -92,6 +92,7 @@ jobs:
         uses: renovatebot/github-action@1376d90bcd3a4d4e7393ae762eea56ac684aee38 # v48.0.0
         with:
           token: ${{ steps.app-token.outputs.token }}
+          renovate-version: ${{ env.RENOVATE_VERSION }}
           docker-cmd-file: .github/renovate-entrypoint.sh
           docker-user: root
         env:
