@@ -48,14 +48,13 @@ jobs:
         with:
           token: ${{ steps.app-token.outputs.token }}
           sign-commits: true
-          commit-message: "chore: automated branch pin updates"
-          title: "chore: Automated Branch Pin Updates"
+          commit-message: "chore(deps): update branch pins"
+          title: "chore(deps): update branch pins"
           body: |
             This PR moves each branch pin to the head of the branch it tracks and refreshes its `sha256`.
             Automated by GitHub Actions.
           branch: automated-branch-pin-updates
           delete-branch: true
-          labels: automated
           add-paths: pkgs/
 
       - name: Merge PR
