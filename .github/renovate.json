@@ -1,7 +1,8 @@
 {
   "$schema": "https://docs.renovatebot.com/renovate-schema.json",
   "extends": [
-    "config:best-practices"
+    "config:best-practices",
+    "customManagers:githubActionsVersions"
   ],
   "enabledManagers": [
     "nix",
@@ -14,8 +15,7 @@
   "automerge": true,
   "lockFileMaintenance": {
     "enabled": true,
-    "schedule": [],
-    "automerge": true
+    "schedule": []
   },
   "ignorePaths": [
     "**/hydenix-themes/**",
