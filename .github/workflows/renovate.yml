@@ -54,7 +54,7 @@ jobs:
       - name: Validate renovate config
         run: docker run --rm -v "$PWD:/usr/src/app:ro" "ghcr.io/renovatebot/renovate:$RENOVATE_VERSION" renovate-config-validator --strict
 
-  renovate-local:
+  renovate:
     needs: changes
     # Also runs when `changes` fails or is skipped
     # Skip Renovate's PRs: one that bumps an action in this file would hand the App key to the new version before review
