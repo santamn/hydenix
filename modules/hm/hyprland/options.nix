@@ -82,10 +82,10 @@ in {
         default = cfg.enable;
         description = "Enable animation configurations";
       };
-      preset = lib.mkOption {
+      active = lib.mkOption {
         type = lib.types.str;
         default = "standard";
-        description = "Animation preset to use";
+        description = "Active animation preset";
         example = lib.literalExpression ''
           "standard" # a name in overrides, or one HyDE ships: "00-disable", "01-default", "classic", "diablo-1", "diablo-2", "end4", "fast", "gnome", "ja", "limefrenzy", "macos", "me-1", "me-2", "minimal-2", "moving", "optimized", "standard", "vertical"
         '';

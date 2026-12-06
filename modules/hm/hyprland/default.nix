@@ -7,6 +7,7 @@
   cfg = config.hydenix.hm.hyprland;
   hydeFiles = import ../utils/hydeFiles.nix {inherit lib pkgs;};
   mkHyprConfig = import ./utils/mkHyprConfig.nix {inherit lib pkgs config;};
+  mkPresetSelector = import ./utils/mkPresetSelector.nix {inherit lib pkgs config;};
 
   variables = builtins.concatStringsSep " " cfg.systemd.variables;
   extraCommands = builtins.concatStringsSep " " (map (f: "&& ${f}") cfg.systemd.extraCommands);
@@ -35,10 +36,21 @@
     };
 in {
   imports = [
-    ./animations.nix
     ./options.nix
     ./shaders.nix
-    ./workflows.nix
+    (mkPresetSelector {
+      name = "animations";
+      noun = "preset";
+      dir = ".config/hypr/lua/animations";
+      activation = "setAnimationPreset";
+    })
+    (mkPresetSelector {
+      name = "workflows";
+      noun = "workflow";
+      dir = ".config/hypr/workflows";
+      activation = "setWorkflow";
+      extraNames = ["default"];
+    })
     (mkHyprConfig {name = "hypridle";})
     (mkHyprConfig {name = "hyprlock";})
     (mkHyprConfig {name = "hyprsunset";})

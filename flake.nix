@@ -220,7 +220,7 @@
           grep -qF $HOME/.config/hypr/lua/animations/standard.lua $HOME/.local/state/hyde/lua_state/animations.lua
 
           # What activation runs; the selectors and open.lua load hydeLua's rocks and lgi, and Hyprland loads the state they write
-          ${hydeShell} animations --set ${cfg.animations.preset}
+          ${hydeShell} animations --set ${cfg.animations.active}
           ${hydeShell} workflows --set ${cfg.workflows.active}
           ${hydeShell} shaders --set ${cfg.shaders.active}
           ${hydeShell} open --help >/dev/null
