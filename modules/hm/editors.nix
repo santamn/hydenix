@@ -59,23 +59,21 @@ in {
       mutableExtensionsDir = true;
     };
 
-    xdg.mimeApps = {
-      defaultApplications = {
-        "text/plain" = ["${cfg.default}.desktop"];
-        "application/x-shellscript" = ["${cfg.default}.desktop"];
-        "text/css" = ["${cfg.default}.desktop"];
-        "application/javascript" = ["${cfg.default}.desktop"];
-        "application/json" = ["${cfg.default}.desktop"];
-        "application/xml" = ["${cfg.default}.desktop"];
-        "text/x-python" = ["${cfg.default}.desktop"];
-        "text/x-java-source" = ["${cfg.default}.desktop"];
-        "text/x-c++src" = ["${cfg.default}.desktop"];
-        "text/x-csrc" = ["${cfg.default}.desktop"];
-        "text/x-go" = ["${cfg.default}.desktop"];
-        "text/x-typescript" = ["${cfg.default}.desktop"];
-        "text/markdown" = ["${cfg.default}.desktop"];
-      };
-    };
+    xdg.mimeApps.defaultApplications = lib.genAttrs [
+      "text/plain"
+      "application/x-shellscript"
+      "text/css"
+      "application/javascript"
+      "application/json"
+      "application/xml"
+      "text/x-python"
+      "text/x-java-source"
+      "text/x-c++src"
+      "text/x-csrc"
+      "text/x-go"
+      "text/x-typescript"
+      "text/markdown"
+    ] (_: ["${cfg.default}.desktop"]);
 
     home.file = lib.mkMerge [
       (lib.mkIf cfg.vscode.enable (
