@@ -40,7 +40,7 @@
   version = lib.removePrefix "v" src.rev;
 in
   pkgs.stdenv.mkDerivation {
-    name = "hyde";
+    pname = "hyde";
     inherit src version;
 
     patches = [
@@ -168,7 +168,7 @@ in
       hydeShell=$out/Configs/.local/bin/hyde-shell
       {
         head -n 1 "$hydeShell"
-        echo 'export PATH="${pkgs.lib.makeBinPath [hydePython hydeLua pkgs.app2unit pkgs.which]}:$PATH"'
+        echo 'export PATH="${lib.makeBinPath [hydePython hydeLua pkgs.app2unit pkgs.which]}:$PATH"'
         tail -n +2 "$hydeShell"
       } >"$hydeShell.new"
       mv "$hydeShell.new" "$hydeShell"
