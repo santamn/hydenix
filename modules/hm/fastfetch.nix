@@ -5,6 +5,7 @@
   ...
 }: let
   cfg = config.hydenix.hm.fastfetch;
+  hydeFiles = import ./utils/hydeFiles.nix {inherit lib pkgs;};
 in {
   options.hydenix.hm.fastfetch = {
     enable = lib.mkOption {
@@ -15,18 +16,10 @@ in {
   };
 
   config = lib.mkIf cfg.enable {
-    home.file = {
-      ".config/fastfetch/config.jsonc" = {
-        source = "${pkgs.hyde}/Configs/.config/fastfetch/config.jsonc";
-        force = true;
-      };
+    home.file =
+      hydeFiles {} [".config/fastfetch/config.jsonc"]
       # TODO: add hydenix logo
       # TODO: custom logos and pick defaults
-      ".config/fastfetch/logo" = {
-        source = "${pkgs.hyde}/Configs/.config/fastfetch/logo";
-        recursive = true;
-        force = true;
-      };
-    };
+      // hydeFiles {recursive = true;} [".config/fastfetch/logo"];
   };
 }

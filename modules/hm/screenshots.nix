@@ -5,6 +5,7 @@
   ...
 }: let
   cfg = config.hydenix.hm.screenshots;
+  hydeFiles = import ./utils/hydeFiles.nix {inherit lib pkgs;};
 in {
   options.hydenix.hm.screenshots = {
     enable = lib.mkOption {
@@ -54,11 +55,6 @@ in {
       (lib.mkIf cfg.swappy.enable swappy) # screenshot editor
     ];
 
-    home.file = lib.mkIf cfg.satty.enable {
-      ".config/satty/config.toml" = {
-        source = "${pkgs.hyde}/Configs/.config/satty/config.toml";
-        force = true;
-      };
-    };
+    home.file = lib.mkIf cfg.satty.enable (hydeFiles {} [".config/satty/config.toml"]);
   };
 }

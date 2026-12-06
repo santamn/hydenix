@@ -5,6 +5,7 @@
   ...
 }: let
   cfg = config.hydenix.hm.hyprland;
+  hydeFiles = import ../utils/hydeFiles.nix {inherit lib pkgs;};
 
   standardShaders = (import ./presets.nix).shaders;
   shaders = map lib.toLower (standardShaders ++ map (lib.removeSuffix ".frag") (lib.filter (lib.hasSuffix ".frag") (lib.attrNames cfg.shaders.overrides)));
@@ -18,28 +19,7 @@ in {
     ];
 
     home.file = lib.mkMerge [
-      # Standard shaders (generated from list)
-      (lib.mkMerge [
-        # Generate standard shader files from list
-        (lib.listToAttrs (
-          map (shader: {
-            name = ".config/hypr/shaders/${shader}.frag";
-            value = {
-              source = "${pkgs.hyde}/Configs/.config/hypr/shaders/${shader}.frag";
-              force = true;
-            };
-          })
-          standardShaders
-        ))
-
-        # Additional shader files
-        {
-          ".config/hypr/shaders/wallbash.inc" = {
-            force = true;
-            source = "${pkgs.hyde}/Configs/.config/hypr/shaders/wallbash.inc";
-          };
-        }
-      ])
+      (hydeFiles {} (map (shader: ".config/hypr/shaders/${shader}.frag") standardShaders ++ [".config/hypr/shaders/wallbash.inc"]))
 
       # Custom/override shaders; mkForce drops the file HyDE ships under the same name
       (lib.mapAttrs' (name: content: {

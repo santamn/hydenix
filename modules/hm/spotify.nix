@@ -7,6 +7,7 @@
 # TODO: add spicetify support using flatpak
 let
   cfg = config.hydenix.hm.spotify;
+  hydeFiles = import ./utils/hydeFiles.nix {inherit lib pkgs;};
 in {
   options.hydenix.hm.spotify = {
     enable = lib.mkOption {
@@ -21,15 +22,9 @@ in {
       spotify
     ];
 
-    home.file = {
-      ".config/spotify-flags.conf" = {
-        source = "${pkgs.hyde}/Configs/.config/spotify-flags.conf";
-        force = true;
-      };
-      ".config/electron-flags.conf" = {
-        source = "${pkgs.hyde}/Configs/.config/electron-flags.conf";
-        force = true;
-      };
-    };
+    home.file = hydeFiles {} [
+      ".config/spotify-flags.conf"
+      ".config/electron-flags.conf"
+    ];
   };
 }

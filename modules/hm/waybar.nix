@@ -5,6 +5,7 @@
   ...
 }: let
   cfg = config.hydenix.hm.waybar;
+  hydeFiles = import ./utils/hydeFiles.nix {inherit lib pkgs;};
 in {
   options.hydenix.hm.waybar = {
     enable = lib.mkOption {
@@ -46,108 +47,82 @@ in {
         power-profiles-daemon # power profiles daemon
       ];
 
-    home.file = {
+    home.file =
       # Modules for waybar
       # Note: some of these may not work for NixOS
       # TODO: review waybar modules for nix compatibility
-      ".config/waybar/modules" = {
-        source = "${pkgs.hyde}/Configs/.config/waybar/modules";
-        recursive = true;
-        force = true;
-      };
-      ".config/waybar/layouts" = {
-        source = "${pkgs.hyde}/Configs/.config/waybar/layouts";
-        recursive = true;
-        force = true;
-      };
-      ".config/waybar/menus" = {
-        source = "${pkgs.hyde}/Configs/.config/waybar/menus";
-        recursive = true;
-        force = true;
-      };
-      ".config/waybar/styles" = {
-        source = "${pkgs.hyde}/Configs/.config/waybar/styles";
-        recursive = true;
-        force = true;
-      };
-      ".config/waybar/includes/border-radius.css" = {
-        source = "${pkgs.hyde}/Configs/.config/waybar/includes/border-radius.css";
-        force = true;
-        mutable = true;
-      };
-      ".config/waybar/includes/global.css" = {
-        source = "${pkgs.hyde}/Configs/.config/waybar/includes/global.css";
-        force = true;
-        mutable = true;
-      };
-      ".config/waybar/includes/includes.json" = {
-        # HyDE's install.sh writes this file with `waybar.py --update`, which also starts waybar; call only the two functions of --update that write it, over the module dirs home-manager deploys
-        source =
-          pkgs.runCommand "waybar-includes.json" {
-            # importing waybar.py calls sys.exit(0) unless waybar is on PATH; waybar itself never runs here
-            nativeBuildInputs = [pkgs.hyde.hydePython pkgs.waybar];
-          } ''
-            mkdir -p config/waybar data/waybar
-            ln -s ${pkgs.hyde}/Configs/.config/waybar/modules config/waybar/modules
-            ln -s ${pkgs.hyde}/Configs/.local/share/waybar/modules data/waybar/modules
-            # waybar.py takes the include list from glob.glob, which keeps the filesystem's directory order; sort it so every builder writes the same file
-            XDG_CONFIG_HOME=$PWD/config XDG_DATA_HOME=$PWD/data PYTHONPATH=${pkgs.hyde}/Configs/.local/lib/hyde python -c '
-            import glob, waybar
-            unsorted = glob.glob
-            glob.glob = lambda pattern: sorted(unsorted(pattern))
-            waybar.update_icon_size()
-            waybar.generate_includes()
-            '
-            substitute config/waybar/includes/includes.json $out \
-              --replace-fail "$PWD/config" "${config.xdg.configHome}" \
-              --replace-fail "$PWD/data" "${config.xdg.dataHome}"
+      hydeFiles {recursive = true;} [
+        ".config/waybar/modules"
+        ".config/waybar/layouts"
+        ".config/waybar/menus"
+        ".config/waybar/styles"
+      ]
+      // hydeFiles {mutable = true;} [
+        ".config/waybar/includes/border-radius.css"
+        ".config/waybar/includes/global.css"
+        ".config/waybar/config.jsonc"
+      ]
+      // hydeFiles {} [".config/waybar/theme.css"]
+      // {
+        ".config/waybar/includes/includes.json" = {
+          # HyDE's install.sh writes this file with `waybar.py --update`, which also starts waybar; call only the two functions of --update that write it, over the module dirs home-manager deploys
+          source =
+            pkgs.runCommand "waybar-includes.json" {
+              # importing waybar.py calls sys.exit(0) unless waybar is on PATH; waybar itself never runs here
+              nativeBuildInputs = [pkgs.hyde.hydePython pkgs.waybar];
+            } ''
+              mkdir -p config/waybar data/waybar
+              ln -s ${pkgs.hyde}/Configs/.config/waybar/modules config/waybar/modules
+              ln -s ${pkgs.hyde}/Configs/.local/share/waybar/modules data/waybar/modules
+              # waybar.py takes the include list from glob.glob, which keeps the filesystem's directory order; sort it so every builder writes the same file
+              XDG_CONFIG_HOME=$PWD/config XDG_DATA_HOME=$PWD/data PYTHONPATH=${pkgs.hyde}/Configs/.local/lib/hyde python -c '
+              import glob, waybar
+              unsorted = glob.glob
+              glob.glob = lambda pattern: sorted(unsorted(pattern))
+              waybar.update_icon_size()
+              waybar.generate_includes()
+              '
+              substitute config/waybar/includes/includes.json $out \
+                --replace-fail "$PWD/config" "${config.xdg.configHome}" \
+                --replace-fail "$PWD/data" "${config.xdg.dataHome}"
+            '';
+          force = true;
+          mutable = true;
+        };
+        ".config/waybar/user-style.css" = {
+          text = cfg.userStyle;
+          force = true;
+          mutable = true;
+        };
+        ".config/waybar/style.css" = {
+          text = ''
+            /*!  DO NOT EDIT THIS FILE */
+            /*
+            *     ░▒▒▒░░░▓▓           ___________
+            *   ░░▒▒▒░░░░░▓▓        //___________/
+            *  ░░▒▒▒░░░░░▓▓     _   _ _    _ _____
+            *  ░░▒▒░░░░░▓▓▓▓▓  | | | | |  | |  __/
+            *   ░▒▒░░░░▓▓   ▓▓ | |_| | |_/ /| |___
+            *    ░▒▒░░▓▓   ▓▓   |__  |____/ |____/
+            *      ░▒▓▓   ▓▓  //____/
+            */
+
+            /* Modified by Hyde */
+            /* Modify/add style in ~/.config/waybar/styles/ */
+            @import "${config.xdg.dataHome}/waybar/styles/defaults.css";
+
+            /* Imports wallbash colors */
+            @import "${config.xdg.cacheHome}/hyde/wallbash/gtk.css";
+
+            /* Colors and theme configuration is generated through the `theme.css` file */
+            @import "theme.css";
+
+            /* Users who want to override the current style add/edit 'user-style.css' */
+            @import "user-style.css";
           '';
-        force = true;
-        mutable = true;
+          force = true;
+          mutable = true;
+        };
       };
-      ".config/waybar/user-style.css" = {
-        text = cfg.userStyle;
-        force = true;
-        mutable = true;
-      };
-      ".config/waybar/style.css" = {
-        text = ''
-          /*!  DO NOT EDIT THIS FILE */
-          /*
-          *     ░▒▒▒░░░▓▓           ___________
-          *   ░░▒▒▒░░░░░▓▓        //___________/
-          *  ░░▒▒▒░░░░░▓▓     _   _ _    _ _____
-          *  ░░▒▒░░░░░▓▓▓▓▓  | | | | |  | |  __/
-          *   ░▒▒░░░░▓▓   ▓▓ | |_| | |_/ /| |___
-          *    ░▒▒░░▓▓   ▓▓   |__  |____/ |____/
-          *      ░▒▓▓   ▓▓  //____/
-          */
-
-          /* Modified by Hyde */
-          /* Modify/add style in ~/.config/waybar/styles/ */
-          @import "${config.xdg.dataHome}/waybar/styles/defaults.css";
-
-          /* Imports wallbash colors */
-          @import "${config.xdg.cacheHome}/hyde/wallbash/gtk.css";
-
-          /* Colors and theme configuration is generated through the `theme.css` file */
-          @import "theme.css";
-
-          /* Users who want to override the current style add/edit 'user-style.css' */
-          @import "user-style.css";
-        '';
-        force = true;
-        mutable = true;
-      };
-      ".config/waybar/config.jsonc" = {
-        source = "${pkgs.hyde}/Configs/.config/waybar/config.jsonc";
-        force = true;
-        mutable = true;
-      };
-      ".config/waybar/theme.css" = {
-        source = "${pkgs.hyde}/Configs/.config/waybar/theme.css";
-        force = true;
-      };
-    };
   };
 }

@@ -5,6 +5,7 @@
   ...
 }: let
   cfg = config.hydenix.hm.qt;
+  hydeFiles = import ./utils/hydeFiles.nix {inherit lib pkgs;};
 in {
   options.hydenix.hm.qt = {
     enable = lib.mkOption {
@@ -26,51 +27,20 @@ in {
       kdePackages.qtwayland
     ];
 
-    home.file = {
-      ".config/qt5ct/qt5ct.conf" = {
-        source = "${pkgs.hyde}/Configs/.config/qt5ct/qt5ct.conf";
-        force = true;
-      };
-      ".config/qt6ct/qt6ct.conf" = {
-        source = "${pkgs.hyde}/Configs/.config/qt6ct/qt6ct.conf";
-        force = true;
-      };
-      ".config/menus/applications.menu" = {
-        source = "${pkgs.hyde}/Configs/.config/menus/applications.menu";
-        force = true;
-      };
-
-      ".config/Kvantum/wallbash/wallbash.kvconfig" = {
-        source = "${pkgs.hyde}/Configs/.config/Kvantum/wallbash/wallbash.kvconfig";
-        force = true;
-        mutable = true;
-      };
-      ".config/Kvantum/wallbash/wallbash.svg" = {
-        source = "${pkgs.hyde}/Configs/.config/Kvantum/wallbash/wallbash.svg";
-        force = true;
-        mutable = true;
-      };
-      ".config/Kvantum/kvantum.kvconfig" = {
-        source = "${pkgs.hyde}/Configs/.config/Kvantum/kvantum.kvconfig";
-        force = true;
-        mutable = true;
-      };
-      # stateful files
-      ".config/kdeglobals" = {
-        source = "${pkgs.hyde}/Configs/.config/kdeglobals";
-        force = true;
-        mutable = true;
-      };
-      ".config/qt5ct/colors/wallbash.conf" = {
-        source = "${pkgs.hyde}/Configs/.config/qt5ct/colors/wallbash.conf";
-        force = true;
-        mutable = true;
-      };
-      ".config/qt6ct/colors/wallbash.conf" = {
-        source = "${pkgs.hyde}/Configs/.config/qt6ct/colors/wallbash.conf";
-        force = true;
-        mutable = true;
-      };
-    };
+    home.file =
+      hydeFiles {} [
+        ".config/qt5ct/qt5ct.conf"
+        ".config/qt6ct/qt6ct.conf"
+        ".config/menus/applications.menu"
+      ]
+      // hydeFiles {mutable = true;} [
+        ".config/Kvantum/wallbash/wallbash.kvconfig"
+        ".config/Kvantum/wallbash/wallbash.svg"
+        ".config/Kvantum/kvantum.kvconfig"
+        # stateful files
+        ".config/kdeglobals"
+        ".config/qt5ct/colors/wallbash.conf"
+        ".config/qt6ct/colors/wallbash.conf"
+      ];
   };
 }

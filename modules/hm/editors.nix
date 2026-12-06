@@ -5,6 +5,7 @@
   ...
 }: let
   cfg = config.hydenix.hm.editors;
+  hydeFiles = import ./utils/hydeFiles.nix {inherit lib pkgs;};
 in {
   options.hydenix.hm.editors = {
     enable = lib.mkOption {
@@ -77,34 +78,19 @@ in {
     };
 
     home.file = lib.mkMerge [
-      (lib.mkIf cfg.vscode.enable {
+      (lib.mkIf cfg.vscode.enable (
         # Editor flags
-        ".config/code-flags.conf" = {
-          force = true;
-          source = "${pkgs.hyde}/Configs/.config/code-flags.conf";
-        };
-        ".config/codium-flags.conf" = {
-          force = true;
-          source = "${pkgs.hyde}/Configs/.config/codium-flags.conf";
-        };
-
+        hydeFiles {} [
+          ".config/code-flags.conf"
+          ".config/codium-flags.conf"
+        ]
         # VS Code settings
-        ".config/Code - OSS/User/settings.json" = {
-          source = "${pkgs.hyde}/Configs/.config/Code - OSS/User/settings.json";
-          force = true;
-          mutable = true;
-        };
-        ".config/Code/User/settings.json" = {
-          source = "${pkgs.hyde}/Configs/.config/Code/User/settings.json";
-          force = true;
-          mutable = true;
-        };
-        ".config/VSCodium/User/settings.json" = {
-          source = "${pkgs.hyde}/Configs/.config/VSCodium/User/settings.json";
-          force = true;
-          mutable = true;
-        };
-      })
+        // hydeFiles {mutable = true;} [
+          ".config/Code - OSS/User/settings.json"
+          ".config/Code/User/settings.json"
+          ".config/VSCodium/User/settings.json"
+        ]
+      ))
       (lib.mkIf cfg.vscode.wallbash {
         # Link the wallbash extension
         ".vscode/extensions/thehydeproject.wallbash" = {
@@ -115,21 +101,13 @@ in {
         };
       })
 
-      (lib.mkIf (cfg.vim || cfg.neovim) {
-        ".config/vim/colors/wallbash.vim" = {
-          source = "${pkgs.hyde}/Configs/.config/vim/colors/wallbash.vim";
-          force = true;
-          mutable = true;
-        };
-        ".config/vim/hyde.vim" = {
-          force = true;
-          source = "${pkgs.hyde}/Configs/.config/vim/hyde.vim";
-        };
-        ".config/vim/vimrc" = {
-          force = true;
-          source = "${pkgs.hyde}/Configs/.config/vim/vimrc";
-        };
-      })
+      (lib.mkIf (cfg.vim || cfg.neovim) (
+        hydeFiles {mutable = true;} [".config/vim/colors/wallbash.vim"]
+        // hydeFiles {} [
+          ".config/vim/hyde.vim"
+          ".config/vim/vimrc"
+        ]
+      ))
     ];
 
     home.sessionVariables = {

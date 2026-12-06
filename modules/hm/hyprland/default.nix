@@ -5,6 +5,7 @@
   ...
 }: let
   cfg = config.hydenix.hm.hyprland;
+  hydeFiles = import ../utils/hydeFiles.nix {inherit lib pkgs;};
   mkHyprConfig = import ./utils/mkHyprConfig.nix {inherit lib pkgs config;};
 
   variables = builtins.concatStringsSep " " cfg.systemd.variables;
@@ -62,42 +63,36 @@ in {
       run chmod 644 "$HOME/.config/hypr/themes/colors.conf"
     '';
 
-    home.file = {
-      ".local/share/hypr/" = {
-        source = "${pkgs.hyde}/Configs/.local/share/hypr/";
+    home.file = lib.mkMerge [
+      (hydeFiles {recursive = true;} [".local/share/hypr/"])
+      (lib.mkIf cfg.hyprlock.enable (hydeFiles {
         recursive = true;
-        force = true;
-      };
-
-      # The user layer that hyde.lua, HyDE's entry point, loads after its own config
-      ".config/hypr/hyprland.lua" =
-        if cfg.overrideMain != null
-        then {
-          source = luaFile cfg.overrideMain;
-          force = true;
-        }
-        else {
-          source = luaFile ''
-            -- Hyprland starts from this file only when started without -c or HYPRLAND_CONFIG.
-            -- hyde.lua then loads this file again as its user layer, so stop here instead of running it twice.
-            if not hyde then
-              dofile((os.getenv("XDG_DATA_HOME") or os.getenv("HOME") .. "/.local/share") .. "/hypr/hyde.lua")
-              return
-            end
-
-            ${lib.optionalString cfg.systemd.enable systemdActivation}
-            ${cfg.extraConfig}
-          '';
-          force = true;
-        };
-
-      ".config/hypr/hyprlock" = lib.mkIf cfg.hyprlock.enable {
-        source = "${pkgs.hyde}/Configs/.config/hypr/hyprlock";
-        recursive = true;
-        force = true;
         mutable = true;
-      };
-    };
+      } [".config/hypr/hyprlock"]))
+      {
+        # The user layer that hyde.lua, HyDE's entry point, loads after its own config
+        ".config/hypr/hyprland.lua" =
+          if cfg.overrideMain != null
+          then {
+            source = luaFile cfg.overrideMain;
+            force = true;
+          }
+          else {
+            source = luaFile ''
+              -- Hyprland starts from this file only when started without -c or HYPRLAND_CONFIG.
+              -- hyde.lua then loads this file again as its user layer, so stop here instead of running it twice.
+              if not hyde then
+                dofile((os.getenv("XDG_DATA_HOME") or os.getenv("HOME") .. "/.local/share") .. "/hypr/hyde.lua")
+                return
+              end
+
+              ${lib.optionalString cfg.systemd.enable systemdActivation}
+              ${cfg.extraConfig}
+            '';
+            force = true;
+          };
+      }
+    ];
 
     systemd.user.targets.hyprland-session = lib.mkIf cfg.systemd.enable {
       Unit = {
