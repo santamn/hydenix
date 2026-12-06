@@ -32,9 +32,9 @@ in {
         ".local/share/hyde/rofi/themes/"
       ];
 
-    home.activation.hydeRofiThemes = lib.hm.dag.entryAfter ["writeBoundary"] ''
+    home.activation.hydeRofiThemes = lib.hm.dag.entryAfter ["mutableFileGeneration"] ''
       run mkdir -p "$HOME/.local/share/rofi/themes"
-      run find "$HOME/.local/share/hyde/rofi/themes" -type f -o -type l -exec ln -snf {} "$HOME/.local/share/rofi/themes/" \; 2>/dev/null || true
+      run find "$HOME/.local/share/hyde/rofi/themes" \( -type f -o -type l \) -exec ln -snf {} "$HOME/.local/share/rofi/themes/" \; 2>/dev/null || true
     '';
   };
 }
