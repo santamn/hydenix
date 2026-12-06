@@ -6,14 +6,17 @@
 }: let
   cfg = config.hydenix.hm.theme;
 
-  # Helper function to find a theme package by name, returns null if not found
-  findThemeByName = themeName: pkgs.hydenix-themes.${themeName} or null;
-
-  # Filter out themes that don't have corresponding packages
-  availableThemes = lib.filter (themeName: findThemeByName themeName != null) cfg.themes;
+  # Names without a package are ignored
+  themes = lib.filter (theme: theme.pkg != null) (
+    map (name: {
+      inherit name;
+      pkg = pkgs.hydenix-themes.${name} or null;
+    })
+    cfg.themes
+  );
 
   # Icons, GTK themes and fonts of the enabled themes, bundled into one tree
-  themeAssets = pkgs.hydenix-theme-assets (map findThemeByName availableThemes);
+  themeAssets = pkgs.hydenix-theme-assets (map (theme: theme.pkg) themes);
 
   # PATH for theme.switch.sh, shared by the activation script and setTheme.service
   themeSwitchPath = "${lib.makeBinPath (with pkgs; [
@@ -65,15 +68,6 @@ in {
 
     # walks through the themes and creates symlinks in the hyde themes directory
     home.file = let
-      # Find the package for each theme name, filtering out missing ones
-      themesList = lib.filter (t: t.pkg != null) (
-        map (themeName: {
-          name = themeName;
-          pkg = findThemeByName themeName;
-        })
-        availableThemes
-      );
-
       # HyDE's theme.patch.sh unpacks into the same directories, and `recursive` links entry by
       # entry, so the theme switcher and themes imported at runtime can still write there
       assetDirs = lib.listToAttrs (
@@ -97,7 +91,7 @@ in {
             mutable = true;
           };
         })
-        themesList
+        themes
       );
 
     /*
