@@ -16,7 +16,7 @@ in {
 
   config = lib.mkIf cfg.enable {
     home.packages = with pkgs; [
-      (lib.mkIf cfg.enable awww) # wallpaper daemon for wayland
+      awww # wallpaper daemon for wayland
     ];
   };
 }
