@@ -186,7 +186,7 @@
 
     # for `nix flake check`
     checks.${system} = {
-      # "formatting" = treefmtEval.config.build.check inputs.self;
+      formatting = treefmtEval.config.build.check inputs.self;
       inherit (pkgs) hyprquery hydectl hyde-config hyde code-wallbash Bibata-Modern-Ice Tela-circle-dracula;
 
       # Hyprland loads HyDE's Lua config with the hyprland.lua hydenix writes, from both entry points a session can take
