@@ -5,6 +5,11 @@
   ...
 }: let
   cfg = config.hydenix.hm.xdg;
+  portals = with pkgs; [
+    xdg-desktop-portal-hyprland
+    xdg-desktop-portal-gtk
+    xdg-desktop-portal
+  ];
 in {
   options.hydenix.hm.xdg = {
     enable = lib.mkOption {
@@ -20,17 +25,9 @@ in {
 
       portal = {
         enable = true;
-        extraPortals = with pkgs; [
-          pkgs.xdg-desktop-portal-hyprland
-          xdg-desktop-portal-gtk
-          xdg-desktop-portal
-        ];
+        extraPortals = portals;
         xdgOpenUsePortal = true;
-        configPackages = with pkgs; [
-          pkgs.xdg-desktop-portal-hyprland
-          xdg-desktop-portal-gtk
-          xdg-desktop-portal
-        ];
+        configPackages = portals;
       };
 
       mimeApps = {
@@ -42,32 +39,10 @@ in {
         createDirectories = true;
         # apps read the dirs from user-dirs.dirs; the default is still true, with a warning, while home.stateVersion < 26.05
         setSessionVariables = false;
-
-        # Define standard XDG user directories
-        desktop = "${config.home.homeDirectory}/Desktop";
-        documents = "${config.home.homeDirectory}/Documents";
-        download = "${config.home.homeDirectory}/Downloads";
-        music = "${config.home.homeDirectory}/Music";
-        pictures = "${config.home.homeDirectory}/Pictures";
-        publicShare = "${config.home.homeDirectory}/Public";
-        templates = "${config.home.homeDirectory}/Templates";
-        videos = "${config.home.homeDirectory}/Videos";
       };
-
-      # Define standard XDG base directories
-      cacheHome = "${config.home.homeDirectory}/.cache";
-      configHome = "${config.home.homeDirectory}/.config";
-      dataHome = "${config.home.homeDirectory}/.local/share";
-      stateHome = "${config.home.homeDirectory}/.local/state";
     };
 
-    # Set environment variables
     home.sessionVariables = {
-      # Base XDG directories
-      XDG_CACHE_HOME = config.xdg.cacheHome;
-      XDG_CONFIG_HOME = config.xdg.configHome;
-      XDG_DATA_HOME = config.xdg.dataHome;
-      XDG_STATE_HOME = config.xdg.stateHome;
       XDG_RUNTIME_DIR = "/run/user/$(id -u)";
 
       # Additional XDG-related variables
