@@ -24,7 +24,6 @@ in {
       kdePackages.breeze-icons
       kdePackages.qtimageformats
       kdePackages.qtsvg
-      kdePackages.qtwayland
     ];
 
     home.file =
