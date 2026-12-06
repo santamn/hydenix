@@ -24,6 +24,7 @@
     system = "x86_64-linux";
     pkgs = import inputs.nixpkgs {
       inherit system;
+      config.allowUnfree = true; # for home
       overlays = [inputs.self.overlays.default];
     };
 
@@ -75,11 +76,7 @@
 
     # for `home-manager switch --flake .#<name>`
     homeConfigurations.default = inputs.home-manager.lib.homeManagerConfiguration {
-      pkgs = import inputs.nixpkgs {
-        inherit system;
-        config.allowUnfree = true; # for home
-        overlays = [inputs.self.overlays.default];
-      };
+      inherit pkgs;
       modules = [
         inputs.nix-index-database.homeModules.nix-index
         inputs.self.homeModules.default
