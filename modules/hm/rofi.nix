@@ -5,6 +5,7 @@
   ...
 }: let
   cfg = config.hydenix.hm.rofi;
+  hydeFiles = import ./utils/hydeFiles.nix {inherit lib pkgs;};
 in {
   options.hydenix.hm.rofi = {
     enable = lib.mkOption {
@@ -19,35 +20,21 @@ in {
       rofi # application launcher
     ];
 
-    home.file = {
+    home.file =
       # stateful file, written by wallbash
       # .local/share/hyde/wallbash/theme/rofi.dcol
-      ".config/rofi/theme.rasi" = {
-        source = "${pkgs.hyde}/Configs/.config/rofi/theme.rasi";
-        force = true;
+      hydeFiles {mutable = true;} [".config/rofi/theme.rasi"]
+      // hydeFiles {
+        recursive = true;
         mutable = true;
-      };
-    };
+      } [
+        ".local/share/hyde/rofi/assets/"
+        ".local/share/hyde/rofi/themes/"
+      ];
 
-    home.activation.hydeRofiThemes = lib.hm.dag.entryAfter ["writeBoundary"] ''
+    home.activation.hydeRofiThemes = lib.hm.dag.entryAfter ["mutableFileGeneration"] ''
       run mkdir -p "$HOME/.local/share/rofi/themes"
-      run find "$HOME/.local/share/hyde/rofi/themes" -type f -o -type l -exec ln -snf {} "$HOME/.local/share/rofi/themes/" \; 2>/dev/null || true
+      run find "$HOME/.local/share/hyde/rofi/themes" \( -type f -o -type l \) -exec ln -snf {} "$HOME/.local/share/rofi/themes/" \; 2>/dev/null || true
     '';
-
-    home.file = {
-      ".local/share/hyde/rofi/assets/" = {
-        source = "${pkgs.hyde}/Configs/.local/share/hyde/rofi/assets/";
-        recursive = true;
-        force = true;
-        mutable = true;
-      };
-
-      ".local/share/hyde/rofi/themes/" = {
-        source = "${pkgs.hyde}/Configs/.local/share/hyde/rofi/themes/";
-        recursive = true;
-        force = true;
-        mutable = true;
-      };
-    };
   };
 }

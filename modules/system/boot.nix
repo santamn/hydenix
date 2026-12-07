@@ -44,36 +44,22 @@ in {
   config = lib.mkIf cfg.enable {
     boot = {
       inherit (cfg) kernelPackages;
-      loader =
-        if cfg.useSystemdBoot
-        then {
-          # systemd-boot configuration
-          systemd-boot = {
-            enable = true;
-            consoleMode = "auto";
-            editor = false; # Disable the GRUB editor for security
-          };
-          efi.canTouchEfiVariables = true;
-        }
-        else {
-          # GRUB configuration
-          grub = {
-            enable = true;
-            efiSupport = true;
-            device = "nodev";
-            useOSProber = true;
-            theme =
-              pkgs.hyde
-              + "/share/grub/themes/"
-              + (
-                if cfg.grubTheme == "Pochita"
-                then "Pochita"
-                else "Retroboot"
-              );
-            extraConfig = cfg.grubExtraConfig;
-          };
-          efi.canTouchEfiVariables = true;
+      loader = {
+        efi.canTouchEfiVariables = true;
+        systemd-boot = lib.mkIf cfg.useSystemdBoot {
+          enable = true;
+          consoleMode = "auto";
+          editor = false; # Disable the GRUB editor for security
         };
+        grub = lib.mkIf (!cfg.useSystemdBoot) {
+          enable = true;
+          efiSupport = true;
+          device = "nodev";
+          useOSProber = true;
+          theme = "${pkgs.hyde}/share/grub/themes/${cfg.grubTheme}";
+          extraConfig = cfg.grubExtraConfig;
+        };
+      };
     };
   };
 }

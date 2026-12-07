@@ -5,6 +5,7 @@
   ...
 }: let
   cfg = config.hydenix.hm.social;
+  hydeFiles = import ./utils/hydeFiles.nix {inherit lib pkgs;};
 in {
   options.hydenix.hm.social = {
     enable = lib.mkOption {
@@ -36,11 +37,6 @@ in {
       (lib.mkIf cfg.vesktop.enable vesktop)
     ];
 
-    home.file = {
-      ".config/electron-flags.conf" = {
-        source = "${pkgs.hyde}/Configs/.config/electron-flags.conf";
-        force = true;
-      };
-    };
+    home.file = hydeFiles {} [".config/electron-flags.conf"];
   };
 }

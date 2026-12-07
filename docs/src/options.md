@@ -117,7 +117,7 @@ hydenix = {
       animations = {
         enable = cfg.enable; # Enable animation configurations
         overrides = {}; # Override or add animation presets, written in Lua; names must not contain dots
-        preset = "standard"; # Animation preset to use
+        active = "standard"; # Active animation preset
       };
       extraConfig = ""; # Extra config appended to hyprland.lua
       hypridle = {

@@ -5,6 +5,7 @@
   ...
 }: let
   cfg = config.hydenix.hm.shell;
+  hydeFiles = import ./utils/hydeFiles.nix {inherit lib pkgs;};
 in {
   options.hydenix.hm.shell = {
     enable = lib.mkOption {
@@ -257,131 +258,58 @@ in {
     };
 
     home.file = lib.mkMerge [
-      (lib.mkIf cfg.zsh.enable {
+      (lib.mkIf cfg.zsh.enable (
         # Zsh configs
-        ".zshenv" = {
-          force = true;
-          source = "${pkgs.hyde}/Configs/.zshenv";
-        };
-        ".config/zsh/completions/hyde-shell.zsh" = {
-          force = true;
-          source = "${pkgs.hyde}/Configs/.local/lib/hyde/completions/hyde-shell.zsh";
-        };
-        ".config/zsh/.p10k.zsh" = {
-          source = "${pkgs.hyde}/Configs/.config/zsh/.p10k.zsh";
-          inherit (cfg.p10k) enable;
-          force = true;
-        };
-        ".config/zsh/completions/fzf.zsh" = {
-          force = true;
-          source = "${pkgs.hyde}/Configs/.config/zsh/completions/fzf.zsh";
-        };
-        ".config/zsh/completions/hydectl.zsh" = {
-          force = true;
-          source = "${pkgs.hyde}/Configs/.config/zsh/completions/hydectl.zsh";
-        };
-        ".config/zsh/functions/bat.zsh" = {
-          force = true;
-          source = "${pkgs.hyde}/Configs/.config/zsh/functions/bat.zsh";
-        };
-        ".config/zsh/functions/bind_M_n_history.zsh" = {
-          force = true;
-          source = "${pkgs.hyde}/Configs/.config/zsh/functions/bind_M_n_history.zsh";
-        };
-        ".config/zsh/functions/duf.zsh" = {
-          force = true;
-          source = "${pkgs.hyde}/Configs/.config/zsh/functions/duf.zsh";
-        };
-        ".config/zsh/functions/eza.zsh" = {
-          force = true;
-          source = "${pkgs.hyde}/Configs/.config/zsh/functions/eza.zsh";
-        };
-        ".config/zsh/functions/fzf.zsh" = {
-          force = true;
-          source = "${pkgs.hyde}/Configs/.config/zsh/functions/fzf.zsh";
-        };
-        ".config/zsh/functions/kb_help.zsh" = {
-          force = true;
-          source = "${pkgs.hyde}/Configs/.config/zsh/functions/kb_help.zsh";
-        };
-
-        # We are not including any of these configurations as they are part of the existing zsh home-manager options
-        # ".config/zsh/functions/error-handlers.zsh".source = "${pkgs.hydenix.hyde}/Configs/.config/zsh/functions/error-handlers.zsh";
-        # ".config/zsh/functions/fzf.zsh".source = "${pkgs.hydenix.hyde}/Configs/.config/zsh/functions/fzf.zsh";
-        # ".config/zsh/.zshenv".source = "${pkgs.hydenix.hyde}/Configs/.config/zsh/.zshenv";
-        # ".config/zsh/user.zsh".source = "${pkgs.hydenix.hyde}/Configs/.config/zsh/user.zsh";
-        # ".config/zsh/prompt.zsh".source = "${pkgs.hydenix.hyde}/Configs/.config/zsh/prompt.zsh";
-        # ".config/zsh/conf.d/hyde/terminal.zsh".source = "${pkgs.hydenix.hyde}/Configs/.config/zsh/conf.d/hyde/terminal.zsh";
-        # ".config/zsh/conf.d/00-hyde.zsh".source = "${pkgs.hydenix.hyde}/Configs/.config/zsh/conf.d/00-hyde.zsh";
-        # ".config/zsh/conf.d/hyde/env.zsh".source = "${pkgs.hydenix.hyde}/Configs/.config/zsh/conf.d/hyde/env.zsh";
-        # ".config/zsh/conf.d/hyde/prompt.zsh".source = "${pkgs.hydenix.hyde}/Configs/.config/zsh/conf.d/hyde/prompt.zsh";
-      })
-      (lib.mkIf cfg.fish.enable {
+        hydeFiles {} [
+          ".zshenv"
+          ".config/zsh/completions/fzf.zsh"
+          ".config/zsh/completions/hydectl.zsh"
+          ".config/zsh/functions/bat.zsh"
+          ".config/zsh/functions/bind_M_n_history.zsh"
+          ".config/zsh/functions/duf.zsh"
+          ".config/zsh/functions/eza.zsh"
+          ".config/zsh/functions/fzf.zsh"
+          ".config/zsh/functions/kb_help.zsh"
+        ]
+        // hydeFiles {inherit (cfg.p10k) enable;} [".config/zsh/.p10k.zsh"]
+        // {
+          ".config/zsh/completions/hyde-shell.zsh" = {
+            force = true;
+            source = "${pkgs.hyde}/Configs/.local/lib/hyde/completions/hyde-shell.zsh";
+          };
+        }
+      ))
+      (lib.mkIf cfg.fish.enable (
         # Fish configs
-        ".config/fish/completions/hyde-shell.fish" = {
-          force = true;
-          source = "${pkgs.hyde}/Configs/.local/lib/hyde/completions/hyde-shell.fish";
-        };
-        ".config/fish/conf.d/hyde.fish" = {
-          force = true;
-          source = "${pkgs.hyde}/Configs/.config/fish/conf.d/hyde.fish";
-        };
-        ".config/fish/functions/bind_M_n_history.fish" = {
-          force = true;
-          source = "${pkgs.hyde}/Configs/.config/fish/functions/bind_M_n_history.fish";
-        };
-        ".config/fish/functions/_hyde_editor.fish" = {
-          force = true;
-          source = "${pkgs.hyde}/Configs/.config/fish/functions/_hyde_editor.fish";
-        };
-        ".config/fish/functions/fzf/ffcd.fish" = {
-          force = true;
-          source = "${pkgs.hyde}/Configs/.config/fish/functions/fzf/ffcd.fish";
-        };
-        ".config/fish/functions/fzf/ffch.fish" = {
-          force = true;
-          source = "${pkgs.hyde}/Configs/.config/fish/functions/fzf/ffch.fish";
-        };
-        ".config/fish/functions/fzf/ffec.fish" = {
-          force = true;
-          source = "${pkgs.hyde}/Configs/.config/fish/functions/fzf/ffec.fish";
-        };
-        ".config/fish/functions/fzf/ffe.fish" = {
-          force = true;
-          source = "${pkgs.hyde}/Configs/.config/fish/functions/fzf/ffe.fish";
-        };
-        ".config/fish/user.fish" = {
-          force = true;
-          source = "${pkgs.hyde}/Configs/.config/fish/user.fish";
-        };
-      })
+        hydeFiles {} [
+          ".config/fish/conf.d/hyde.fish"
+          ".config/fish/functions/bind_M_n_history.fish"
+          ".config/fish/functions/_hyde_editor.fish"
+          ".config/fish/functions/fzf/ffcd.fish"
+          ".config/fish/functions/fzf/ffch.fish"
+          ".config/fish/functions/fzf/ffec.fish"
+          ".config/fish/functions/fzf/ffe.fish"
+          ".config/fish/user.fish"
+        ]
+        // {
+          ".config/fish/completions/hyde-shell.fish" = {
+            force = true;
+            source = "${pkgs.hyde}/Configs/.local/lib/hyde/completions/hyde-shell.fish";
+          };
+        }
+      ))
 
       # LSD configs - these are always included
-      {
-        ".config/lsd/config.yaml" = {
-          force = true;
-          source = "${pkgs.hyde}/Configs/.config/lsd/config.yaml";
-        };
-        ".config/lsd/icons.yaml" = {
-          force = true;
-          source = "${pkgs.hyde}/Configs/.config/lsd/icons.yaml";
-        };
-        ".config/lsd/colors.yaml" = {
-          force = true;
-          source = "${pkgs.hyde}/Configs/.config/lsd/colors.yaml";
-        };
-      }
+      (hydeFiles {} [
+        ".config/lsd/config.yaml"
+        ".config/lsd/icons.yaml"
+        ".config/lsd/colors.yaml"
+      ])
 
-      (lib.mkIf cfg.starship.enable {
-        ".config/starship/powerline.toml" = {
-          force = true;
-          source = "${pkgs.hyde}/Configs/.config/starship/powerline.toml";
-        };
-        ".config/starship/starship.toml" = {
-          force = true;
-          source = "${pkgs.hyde}/Configs/.config/starship/starship.toml";
-        };
-      })
+      (lib.mkIf cfg.starship.enable (hydeFiles {} [
+        ".config/starship/powerline.toml"
+        ".config/starship/starship.toml"
+      ]))
     ];
   };
 }

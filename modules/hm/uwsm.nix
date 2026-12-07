@@ -5,6 +5,7 @@
   ...
 }: let
   cfg = config.hydenix.hm.uwsm;
+  hydeFiles = import ./utils/hydeFiles.nix {inherit lib pkgs;};
 in {
   options.hydenix.hm.uwsm = {
     enable = lib.mkOption {
@@ -15,27 +16,12 @@ in {
   };
 
   config = lib.mkIf cfg.enable {
-    home.file = {
-      ".config/uwsm/env" = {
-        source = "${pkgs.hyde}/Configs/.config/uwsm/env";
-        force = true;
-      };
-      ".config/uwsm/env.d/00-hyde.sh" = {
-        source = "${pkgs.hyde}/Configs/.config/uwsm/env.d/00-hyde.sh";
-        force = true;
-      };
-      ".config/uwsm/env.d/01-gpu.sh" = {
-        source = "${pkgs.hyde}/Configs/.config/uwsm/env.d/01-gpu.sh";
-        force = true;
-      };
-      ".config/uwsm/env-hyprland" = {
-        source = "${pkgs.hyde}/Configs/.config/uwsm/env-hyprland";
-        force = true;
-      };
-      ".config/uwsm/env-hyprland.d/00-hyde.sh" = {
-        source = "${pkgs.hyde}/Configs/.config/uwsm/env-hyprland.d/00-hyde.sh";
-        force = true;
-      };
-    };
+    home.file = hydeFiles {} [
+      ".config/uwsm/env"
+      ".config/uwsm/env.d/00-hyde.sh"
+      ".config/uwsm/env.d/01-gpu.sh"
+      ".config/uwsm/env-hyprland"
+      ".config/uwsm/env-hyprland.d/00-hyde.sh"
+    ];
   };
 }

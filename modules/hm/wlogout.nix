@@ -5,6 +5,7 @@
   ...
 }: let
   cfg = config.hydenix.hm.wlogout;
+  hydeFiles = import ./utils/hydeFiles.nix {inherit lib pkgs;};
 in {
   options.hydenix.hm.wlogout = {
     enable = lib.mkOption {
@@ -19,35 +20,15 @@ in {
       wlogout # logout menu
     ];
 
-    home.file = {
+    home.file =
       # icons
-      ".config/wlogout/icons/" = {
-        source = "${pkgs.hyde}/Configs/.config/wlogout/icons/";
-        recursive = true;
-        force = true;
-      };
-
+      hydeFiles {recursive = true;} [".config/wlogout/icons/"]
       # Stateful files with themes
-      ".config/wlogout/layout_1" = {
-        source = "${pkgs.hyde}/Configs/.config/wlogout/layout_1";
-        force = true;
-        mutable = true;
-      };
-      ".config/wlogout/style_1.css" = {
-        source = "${pkgs.hyde}/Configs/.config/wlogout/style_1.css";
-        force = true;
-        mutable = true;
-      };
-      ".config/wlogout/layout_2" = {
-        source = "${pkgs.hyde}/Configs/.config/wlogout/layout_2";
-        force = true;
-        mutable = true;
-      };
-      ".config/wlogout/style_2.css" = {
-        source = "${pkgs.hyde}/Configs/.config/wlogout/style_2.css";
-        force = true;
-        mutable = true;
-      };
-    };
+      // hydeFiles {mutable = true;} [
+        ".config/wlogout/layout_1"
+        ".config/wlogout/style_1.css"
+        ".config/wlogout/layout_2"
+        ".config/wlogout/style_2.css"
+      ];
   };
 }

@@ -5,6 +5,7 @@
   ...
 }: let
   cfg = config.hydenix.hm.terminals;
+  hydeFiles = import ./utils/hydeFiles.nix {inherit lib pkgs;};
 in {
   options.hydenix.hm.terminals = {
     enable = lib.mkOption {
@@ -32,34 +33,24 @@ in {
       (lib.mkIf cfg.kitty.enable kitty) # terminal
     ];
 
-    home.file = {
-      ".config/xdg-terminals.list" = {
-        source = "${pkgs.hyde}/Configs/.config/xdg-terminals.list";
-        force = true;
-      };
-      ".config/kitty/hyde.conf" = {
-        source = "${pkgs.hyde}/Configs/.config/kitty/hyde.conf";
-        force = true;
-      };
-      ".config/kitty/kitty.conf" = {
-        text = ''
-          include hyde.conf
-
-          # Add your custom configurations here
-          ${cfg.kitty.configText}
-        '';
-        force = true;
-        mutable = true;
-      };
-
-      # Kitty
+    home.file =
+      hydeFiles {} [
+        ".config/xdg-terminals.list"
+        ".config/kitty/hyde.conf"
+      ]
       # stateful file for kitty wallbash
+      // hydeFiles {mutable = true;} [".config/kitty/theme.conf"]
+      // {
+        ".config/kitty/kitty.conf" = {
+          text = ''
+            include hyde.conf
 
-      ".config/kitty/theme.conf" = {
-        source = "${pkgs.hyde}/Configs/.config/kitty/theme.conf";
-        force = true;
-        mutable = true;
+            # Add your custom configurations here
+            ${cfg.kitty.configText}
+          '';
+          force = true;
+          mutable = true;
+        };
       };
-    };
   };
 }

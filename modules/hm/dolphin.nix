@@ -5,6 +5,7 @@
   ...
 }: let
   cfg = config.hydenix.hm.dolphin;
+  hydeFiles = import ./utils/hydeFiles.nix {inherit lib pkgs;};
 in {
   options.hydenix.hm.dolphin = {
     enable = lib.mkOption {
@@ -36,26 +37,13 @@ in {
       };
     };
 
-    home.file = {
-      ".config/dolphinrc" = {
-        source = "${pkgs.hyde}/Configs/.config/dolphinrc";
-        force = true;
-      };
-      ".config/baloofilerc" = {
-        source = "${pkgs.hyde}/Configs/.config/baloofilerc";
-        force = true;
-      };
-      ".config/menus/applications.menu" = {
-        source = "${pkgs.hyde}/Configs/.config/menus/applications.menu";
-        force = true;
-      };
-
+    home.file =
+      hydeFiles {} [
+        ".config/dolphinrc"
+        ".config/baloofilerc"
+        ".config/menus/applications.menu"
+      ]
       # stateful file for themes
-      ".config/kdeglobals" = {
-        source = "${pkgs.hyde}/Configs/.config/kdeglobals";
-        force = true;
-        mutable = true;
-      };
-    };
+      // hydeFiles {mutable = true;} [".config/kdeglobals"];
   };
 }

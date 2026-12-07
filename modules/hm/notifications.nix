@@ -5,6 +5,7 @@
   ...
 }: let
   cfg = config.hydenix.hm.notifications;
+  hydeFiles = import ./utils/hydeFiles.nix {inherit lib pkgs;};
 in {
   options.hydenix.hm.notifications = {
     enable = lib.mkOption {
@@ -37,18 +38,10 @@ in {
         dunst # notification daemon
       ];
 
-      home.file = {
-        ".config/dunst/dunstrc" = {
-          source = "${pkgs.hyde}/Configs/.config/dunst/dunstrc";
-          force = true;
-          mutable = true;
-        };
-        ".config/dunst/dunst.conf" = {
-          source = "${pkgs.hyde}/Configs/.config/dunst/dunst.conf";
-          force = true;
-          mutable = true;
-        };
-      };
+      home.file = hydeFiles {mutable = true;} [
+        ".config/dunst/dunstrc"
+        ".config/dunst/dunst.conf"
+      ];
     })
 
     # SwayNC (optional alternative)
@@ -57,23 +50,11 @@ in {
         swaynotificationcenter
       ];
 
-      home.file = {
-        ".config/swaync/config.json" = {
-          source = "${pkgs.hyde}/Configs/.config/swaync/config.json";
-          force = true;
-          mutable = true;
-        };
-        ".config/swaync/style.css" = {
-          source = "${pkgs.hyde}/Configs/.config/swaync/style.css";
-          force = true;
-          mutable = true;
-        };
-        ".config/swaync/user-style.css" = {
-          source = "${pkgs.hyde}/Configs/.config/swaync/user-style.css";
-          force = true;
-          mutable = true;
-        };
-      };
+      home.file = hydeFiles {mutable = true;} [
+        ".config/swaync/config.json"
+        ".config/swaync/style.css"
+        ".config/swaync/user-style.css"
+      ];
     })
   ]);
 }

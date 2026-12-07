@@ -24,6 +24,7 @@
     system = "x86_64-linux";
     pkgs = import inputs.nixpkgs {
       inherit system;
+      config.allowUnfree = true; # for home
       overlays = [inputs.self.overlays.default];
     };
 
@@ -75,11 +76,7 @@
 
     # for `home-manager switch --flake .#<name>`
     homeConfigurations.default = inputs.home-manager.lib.homeManagerConfiguration {
-      pkgs = import inputs.nixpkgs {
-        inherit system;
-        config.allowUnfree = true; # for home
-        overlays = [inputs.self.overlays.default];
-      };
+      inherit pkgs;
       modules = [
         inputs.nix-index-database.homeModules.nix-index
         inputs.self.homeModules.default
@@ -189,7 +186,7 @@
 
     # for `nix flake check`
     checks.${system} = {
-      # "formatting" = treefmtEval.config.build.check inputs.self;
+      formatting = treefmtEval.config.build.check inputs.self;
       inherit (pkgs) hyprquery hydectl hyde-config hyde code-wallbash Bibata-Modern-Ice Tela-circle-dracula;
 
       # Hyprland loads HyDE's Lua config with the hyprland.lua hydenix writes, from both entry points a session can take
@@ -220,7 +217,7 @@
           grep -qF $HOME/.config/hypr/lua/animations/standard.lua $HOME/.local/state/hyde/lua_state/animations.lua
 
           # What activation runs; the selectors and open.lua load hydeLua's rocks and lgi, and Hyprland loads the state they write
-          ${hydeShell} animations --set ${cfg.animations.preset}
+          ${hydeShell} animations --set ${cfg.animations.active}
           ${hydeShell} workflows --set ${cfg.workflows.active}
           ${hydeShell} shaders --set ${cfg.shaders.active}
           ${hydeShell} open --help >/dev/null

@@ -5,6 +5,7 @@
   ...
 }: let
   cfg = config.hydenix.hm.editors;
+  hydeFiles = import ./utils/hydeFiles.nix {inherit lib pkgs;};
 in {
   options.hydenix.hm.editors = {
     enable = lib.mkOption {
@@ -58,53 +59,36 @@ in {
       mutableExtensionsDir = true;
     };
 
-    xdg.mimeApps = {
-      defaultApplications = {
-        "text/plain" = ["${cfg.default}.desktop"];
-        "application/x-shellscript" = ["${cfg.default}.desktop"];
-        "text/css" = ["${cfg.default}.desktop"];
-        "application/javascript" = ["${cfg.default}.desktop"];
-        "application/json" = ["${cfg.default}.desktop"];
-        "application/xml" = ["${cfg.default}.desktop"];
-        "text/x-python" = ["${cfg.default}.desktop"];
-        "text/x-java-source" = ["${cfg.default}.desktop"];
-        "text/x-c++src" = ["${cfg.default}.desktop"];
-        "text/x-csrc" = ["${cfg.default}.desktop"];
-        "text/x-go" = ["${cfg.default}.desktop"];
-        "text/x-typescript" = ["${cfg.default}.desktop"];
-        "text/markdown" = ["${cfg.default}.desktop"];
-      };
-    };
+    xdg.mimeApps.defaultApplications = lib.genAttrs [
+      "text/plain"
+      "application/x-shellscript"
+      "text/css"
+      "application/javascript"
+      "application/json"
+      "application/xml"
+      "text/x-python"
+      "text/x-java-source"
+      "text/x-c++src"
+      "text/x-csrc"
+      "text/x-go"
+      "text/x-typescript"
+      "text/markdown"
+    ] (_: ["${cfg.default}.desktop"]);
 
     home.file = lib.mkMerge [
-      (lib.mkIf cfg.vscode.enable {
+      (lib.mkIf cfg.vscode.enable (
         # Editor flags
-        ".config/code-flags.conf" = {
-          force = true;
-          source = "${pkgs.hyde}/Configs/.config/code-flags.conf";
-        };
-        ".config/codium-flags.conf" = {
-          force = true;
-          source = "${pkgs.hyde}/Configs/.config/codium-flags.conf";
-        };
-
+        hydeFiles {} [
+          ".config/code-flags.conf"
+          ".config/codium-flags.conf"
+        ]
         # VS Code settings
-        ".config/Code - OSS/User/settings.json" = {
-          source = "${pkgs.hyde}/Configs/.config/Code - OSS/User/settings.json";
-          force = true;
-          mutable = true;
-        };
-        ".config/Code/User/settings.json" = {
-          source = "${pkgs.hyde}/Configs/.config/Code/User/settings.json";
-          force = true;
-          mutable = true;
-        };
-        ".config/VSCodium/User/settings.json" = {
-          source = "${pkgs.hyde}/Configs/.config/VSCodium/User/settings.json";
-          force = true;
-          mutable = true;
-        };
-      })
+        // hydeFiles {mutable = true;} [
+          ".config/Code - OSS/User/settings.json"
+          ".config/Code/User/settings.json"
+          ".config/VSCodium/User/settings.json"
+        ]
+      ))
       (lib.mkIf cfg.vscode.wallbash {
         # Link the wallbash extension
         ".vscode/extensions/thehydeproject.wallbash" = {
@@ -115,21 +99,13 @@ in {
         };
       })
 
-      (lib.mkIf (cfg.vim || cfg.neovim) {
-        ".config/vim/colors/wallbash.vim" = {
-          source = "${pkgs.hyde}/Configs/.config/vim/colors/wallbash.vim";
-          force = true;
-          mutable = true;
-        };
-        ".config/vim/hyde.vim" = {
-          force = true;
-          source = "${pkgs.hyde}/Configs/.config/vim/hyde.vim";
-        };
-        ".config/vim/vimrc" = {
-          force = true;
-          source = "${pkgs.hyde}/Configs/.config/vim/vimrc";
-        };
-      })
+      (lib.mkIf (cfg.vim || cfg.neovim) (
+        hydeFiles {mutable = true;} [".config/vim/colors/wallbash.vim"]
+        // hydeFiles {} [
+          ".config/vim/hyde.vim"
+          ".config/vim/vimrc"
+        ]
+      ))
     ];
 
     home.sessionVariables = {
