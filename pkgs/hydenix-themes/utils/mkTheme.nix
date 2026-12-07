@@ -81,6 +81,6 @@
   # The theme package combines its HyDE config with the GTK, icon, cursor, and font archives it ships.
   # `src` must be passed via `args` instead of using `inherit src` here: nix-update rewrites `rev` and `sha256` in whichever file defines `src`, which must be the theme file rather than this helper.
   # `branch` is dropped because only the updater needs it, and having it as a derivation attr would change the hash of every theme that sets it.
-  pkg = pkgs.stdenv.mkDerivation (builtins.removeAttrs args ["branch"] // buildAttrs);
+  pkg = pkgs.stdenv.mkDerivation (removeAttrs args ["branch"] // buildAttrs);
 in
   pkg
