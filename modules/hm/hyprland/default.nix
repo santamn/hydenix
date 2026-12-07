@@ -40,13 +40,11 @@ in {
     ./shaders.nix
     (mkPresetSelector {
       name = "animations";
-      noun = "preset";
       dir = ".config/hypr/lua/animations";
       activation = "setAnimationPreset";
     })
     (mkPresetSelector {
       name = "workflows";
-      noun = "workflow";
       dir = ".config/hypr/workflows";
       activation = "setWorkflow";
       extraNames = ["default"];

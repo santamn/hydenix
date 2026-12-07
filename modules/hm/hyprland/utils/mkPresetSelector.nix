@@ -5,7 +5,6 @@
   ...
 }: {
   name,
-  noun,
   dir,
   activation,
   extraNames ? [],
@@ -19,7 +18,7 @@ in {
     assertions = [
       {
         assertion = lib.elem (lib.toLower cfg.active) presets;
-        message = "hydenix.hm.hyprland.${name}.active: unknown ${noun} \"${cfg.active}\"; use one of ${lib.concatStringsSep ", " presets}";
+        message = "hydenix.hm.hyprland.${name}.active: unknown name \"${cfg.active}\"; use one of ${lib.concatStringsSep ", " presets}";
       }
       {
         # HyDE loads the preset with Lua's require, which reads a dot as a directory separator
