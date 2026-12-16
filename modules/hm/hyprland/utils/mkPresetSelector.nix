@@ -27,12 +27,13 @@ in {
       }
     ];
 
-    home.file = lib.mapAttrs' (preset: text:
-      lib.nameValuePair "${dir}/${preset}.lua" {
-        inherit text;
-        force = true;
-      })
-    cfg.overrides;
+    home.file =
+      lib.mapAttrs' (preset: text:
+        lib.nameValuePair "${dir}/${preset}.lua" {
+          inherit text;
+          force = true;
+        })
+      cfg.overrides;
 
     home.activation.${activation} = lib.hm.dag.entryAfter ["mutableFileGeneration"] ''
       run ${pkgs.hyde}/Configs/.local/bin/hyde-shell ${name} --set ${lib.escapeShellArg cfg.active}
