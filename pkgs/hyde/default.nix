@@ -130,6 +130,14 @@ in
       substituteInPlace Configs/.local/share/hypr/lua/key_binds.lua \
         --replace-fail 'switch", release = true, transparent = true}' 'switch", release = true, transparent = true, non_consuming = true}'
 
+      # recolor the writable Spotify that modules/hm/spotify.nix sets up; spicetify restarts a running Spotify to reload its colors,
+      # so leave it alone when a rebuild or login applies the theme
+      substituteInPlace Configs/.config/hyde/wallbash/scripts/spotify.sh \
+        --replace-fail "'/opt/spotify'" /opt/spotify \
+        --replace-fail /opt/spotify '"''${XDG_STATE_HOME:-$HOME/.local/state}/hyde/spotify"' \
+        --replace-fail https://github.com/HyDE-Project/HyDE/raw/master/Source "file://$out/Source" \
+        --replace-fail '# Main script' '[[ -z "$HYDENIX_SET_THEME" ]] || exit 0'
+
       # Add a missing semicolon to the end of style.css for swaync
       substituteInPlace Configs/.config/swaync/style.css \
         --replace-fail $'@import "user-style.css"\n' $'@import "user-style.css";\n'
