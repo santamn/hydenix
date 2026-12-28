@@ -30,7 +30,6 @@ in {
     home.file =
       hydeFiles {} [".config/nwg-look/config"]
       # stateful files
-      # TODO: might flash on initial theme change, unnecessary?
       // hydeFiles {mutable = true;} [
         ".config/gtk-3.0/settings.ini"
         ".gtkrc-2.0"

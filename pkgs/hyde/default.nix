@@ -120,6 +120,11 @@ in
       GLib.unsetenv("LUA_PATH")
       GLib.unsetenv("LUA_CPATH")'
 
+      # theme.switch.sh sets the icon theme before color/dconf.lua sets the GTK theme, so running GTK apps restyle twice;
+      # remove that early write, because dconf.lua sets the icon theme too
+      substituteInPlace Configs/.local/lib/hyde/theme.switch.sh \
+        --replace-fail $'if ! dconf write /org/gnome/desktop/interface/icon-theme "\'$ICON_THEME\'"; then\n    print_log -sec "theme" -warn "dconf" "failed to set icon theme"\nfi\n' ""
+
       # HyDE's installer downloads grimblast next to the scripts; the packaged one already speaks Hyprland's Lua IPC
       substituteInPlace Configs/.local/lib/hyde/screenshot.sh Configs/.local/lib/hyde/screenrecord.sh \
         --replace-fail '$LIB_DIR/hyde/screenshot/grimblast' '${lib.getExe pkgs.grimblast}'
