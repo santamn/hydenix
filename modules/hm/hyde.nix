@@ -21,7 +21,7 @@ in {
       hyde
       Bibata-Modern-Ice
       Tela-circle-dracula
-      kdePackages.kconfig # TODO: not sure if this is still needed
+      kdePackages.kconfig # kwriteconfig6; without it, HyDE's theme switch loses most of the text colors it sets in kdeglobals
       wf-recorder # screen recorder for wlroots-based compositors such as sway
       pyamdgpuinfo
       hyprquery
