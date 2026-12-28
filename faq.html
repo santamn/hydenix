@@ -35,7 +35,7 @@
             const path_to_root = "";
             const default_light_theme = "light";
             const default_dark_theme = "navy";
-            window.path_to_searchindex_js = "searchindex-18857285.js";
+            window.path_to_searchindex_js = "searchindex-1e1f553e.js";
         </script>
         <!-- Start loading toc.js asap -->
         <script src="toc-10ef2642.js"></script>
@@ -199,6 +199,7 @@
 <li><a href="#what-are-some-example-configurations">What are some example configurations?</a></li>
 <li><a href="#how-do-i-persist-changes-on-rebootrebuildetc">How do I persist changes on reboot/rebuild/etc?</a></li>
 <li><a href="#how-do-i-add-a-new-theme">How do I add a new theme?</a></li>
+<li><a href="#how-do-i-apply-the-theme-colors-to-spotify">How do I apply the theme colors to Spotify?</a></li>
 <li><a href="#what-is-mutablenix">What is mutable.nix?</a></li>
 <li><a href="#why-do-themes-still-show-after-i-remove-them-from-hydenixhmthemethemes">Why do themes still show after I remove them from <code>hydenix.hm.theme.themes</code>?</a></li>
 <li><a href="#requesting-features">Requesting features</a></li>
@@ -314,6 +315,16 @@ home-managers <code>home.file</code> allows you to do this</p>
 <p>See <a href="https://home-manager-options.extranix.com/?query=home.file&amp;release=master">home.file options</a> for more information</p>
 <h3 id="how-do-i-add-a-new-theme"><a class="header" href="#how-do-i-add-a-new-theme">How do I add a new theme?</a></h3>
 <!-- TODO: docs: Add a guide on how to add a new theme -->
+<h3 id="how-do-i-apply-the-theme-colors-to-spotify"><a class="header" href="#how-do-i-apply-the-theme-colors-to-spotify">How do I apply the theme colors to Spotify?</a></h3>
+<p>Log in to Spotify, then run HyDE’s command once:</p>
+<pre><code class="language-bash">hyde-shell wallbash spotify --reset
+</code></pre>
+<p>It patches Spotify with <a href="https://spicetify.app">spicetify</a>. After that, Spotify follows theme and wallpaper switches while it is open, and rebuilds that update Spotify patch it again. As in HyDE:</p>
+<ul>
+<li>The first switch after you open Spotify restarts it with its debugging port (9222) open on localhost</li>
+<li>Colors don’t change while Spotify is closed. Switch the theme again after you open it</li>
+</ul>
+<p>To go back to Spotify’s own colors, run <code>spicetify restore</code>.</p>
 <h3 id="what-is-mutablenix"><a class="header" href="#what-is-mutablenix">What is mutable.nix?</a></h3>
 <blockquote class="blockquote-tag blockquote-tag-important">
 <p class="blockquote-tag-title"><svg viewbox="0 0 16 16" width="18" height="18"><path d="M0 1.75C0 .784.784 0 1.75 0h12.5C15.216 0 16 .784 16 1.75v9.5A1.75 1.75 0 0 1 14.25 13H8.06l-2.573 2.573A1.458 1.458 0 0 1 3 14.543V13H1.75A1.75 1.75 0 0 1 0 11.25Zm1.75-.25a.25.25 0 0 0-.25.25v9.5c0 .138.112.25.25.25h2a.75.75 0 0 1 .75.75v2.19l2.72-2.72a.749.749 0 0 1 .53-.22h6.5a.25.25 0 0 0 .25-.25v-9.5a.25.25 0 0 0-.25-.25Zm7 2.25v2.5a.75.75 0 0 1-1.5 0v-2.5a.75.75 0 0 1 1.5 0ZM9 9a1 1 0 1 1-2 0 1 1 0 0 1 2 0Z"></path></svg>Important</p>
