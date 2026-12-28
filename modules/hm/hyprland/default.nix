@@ -62,6 +62,7 @@ in {
       pkgs.hyprutils
       pkgs.hyprpicker
       pkgs.hyprcursor
+      pkgs.pyprland # HyDE's SUPER+ALT+T dropdown terminal
       (lib.mkIf cfg.hyprlock.enable pkgs.hyprlock)
       (lib.mkIf cfg.hyprsunset.enable pkgs.hyprsunset)
     ];
@@ -75,6 +76,7 @@ in {
 
     home.file = lib.mkMerge [
       (hydeFiles {recursive = true;} [".local/share/hypr/"])
+      (hydeFiles {} [".config/pypr/config.toml"])
       (lib.mkIf cfg.hyprlock.enable (hydeFiles {
         recursive = true;
         mutable = true;
