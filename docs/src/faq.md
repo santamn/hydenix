@@ -16,6 +16,7 @@
     - [What are some example configurations?](#what-are-some-example-configurations)
     - [How do I persist changes on reboot/rebuild/etc?](#how-do-i-persist-changes-on-rebootrebuildetc)
     - [How do I add a new theme?](#how-do-i-add-a-new-theme)
+    - [How do I apply the theme colors to Spotify?](#how-do-i-apply-the-theme-colors-to-spotify)
     - [What is mutable.nix?](#what-is-mutablenix)
     - [Why do themes still show after I remove them from `hydenix.hm.theme.themes`?](#why-do-themes-still-show-after-i-remove-them-from-hydenixhmthemethemes)
     - [Requesting features](#requesting-features)
@@ -167,6 +168,21 @@ See [home.file options](https://home-manager-options.extranix.com/?query=home.fi
 ### How do I add a new theme?
 
 <!-- TODO: docs: Add a guide on how to add a new theme -->
+
+### How do I apply the theme colors to Spotify?
+
+Log in to Spotify, then run HyDE's command once:
+
+```bash
+hyde-shell wallbash spotify --reset
+```
+
+It patches Spotify with [spicetify](https://spicetify.app). After that, Spotify follows theme and wallpaper switches while it is open, and rebuilds that update Spotify patch it again. As in HyDE:
+
+- The first switch after you open Spotify restarts it with its debugging port (9222) open on localhost
+- Colors don't change while Spotify is closed. Switch the theme again after you open it
+
+To go back to Spotify's own colors, run `spicetify restore`.
 
 ### What is mutable.nix?
 

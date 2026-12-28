@@ -104,7 +104,7 @@ in {
 
     # applies what it can before graphical.target, think of this like a "first content paint"
     home.activation.setTheme = lib.hm.dag.entryAfter ["mutableFileGeneration"] ''
-      export PATH="${themeSwitchPath}"
+      export PATH="${themeSwitchPath}" HYDENIX_SET_THEME=1
       # theme.switch.sh turns the theme's hypr.theme into Lua for Hyprland only when it finds the Lua config here
       export HYPRLAND_CONFIG="${config.home.sessionVariables.HYPRLAND_CONFIG or ""}"
 
@@ -148,7 +148,7 @@ in {
         Type = "oneshot";
         # systemd runs ExecStart without a shell and has no Path= key, so a script sets PATH and keeps `|| true` working
         ExecStart = "${pkgs.writeShellScript "hyde-set-theme" ''
-          export PATH="${themeSwitchPath}"
+          export PATH="${themeSwitchPath}" HYDENIX_SET_THEME=1
           ${config.home.homeDirectory}/.local/lib/hyde/theme.switch.sh -s "${cfg.active}" || true
         ''}";
       };
