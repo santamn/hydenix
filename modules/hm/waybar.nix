@@ -48,16 +48,7 @@ in {
       ];
 
     home.file =
-      # Modules for waybar
-      # Note: some of these may not work for NixOS
-      # TODO: review waybar modules for nix compatibility
-      hydeFiles {recursive = true;} [
-        ".config/waybar/modules"
-        ".config/waybar/layouts"
-        ".config/waybar/menus"
-        ".config/waybar/styles"
-      ]
-      // hydeFiles {mutable = true;} [
+      hydeFiles {mutable = true;} [
         ".config/waybar/includes/border-radius.css"
         ".config/waybar/includes/global.css"
         ".config/waybar/config.jsonc"
@@ -65,14 +56,13 @@ in {
       // hydeFiles {} [".config/waybar/theme.css"]
       // {
         ".config/waybar/includes/includes.json" = {
-          # HyDE's install.sh writes this file with `waybar.py --update`, which also starts waybar; call only the two functions of --update that write it, over the module dirs home-manager deploys
+          # HyDE's install.sh writes this file with `waybar.py --update`, which also starts waybar; call only the two functions of --update that write it, over the module dir home-manager deploys
           source =
             pkgs.runCommand "waybar-includes.json" {
               # importing waybar.py calls sys.exit(0) unless waybar is on PATH; waybar itself never runs here
               nativeBuildInputs = [pkgs.hyde.hydePython pkgs.waybar];
             } ''
-              mkdir -p config/waybar data/waybar
-              ln -s ${pkgs.hyde}/Configs/.config/waybar/modules config/waybar/modules
+              mkdir -p data/waybar
               ln -s ${pkgs.hyde}/Configs/.local/share/waybar/modules data/waybar/modules
               # waybar.py takes the include list from glob.glob, which keeps the filesystem's directory order; sort it so every builder writes the same file
               XDG_CONFIG_HOME=$PWD/config XDG_DATA_HOME=$PWD/data PYTHONPATH=${pkgs.hyde}/Configs/.local/lib/hyde python -c '
@@ -83,7 +73,6 @@ in {
               waybar.generate_includes()
               '
               substitute config/waybar/includes/includes.json $out \
-                --replace-fail "$PWD/config" "${config.xdg.configHome}" \
                 --replace-fail "$PWD/data" "${config.xdg.dataHome}"
             '';
           force = true;
