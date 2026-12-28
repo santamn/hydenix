@@ -99,6 +99,11 @@ in
       substituteInPlace Configs/.local/bin/hyde-shell \
         --replace-fail 'l_env="''${XDG_STATE_HOME:-$HOME/.local/state}/hyde/lua_env"' 'l_env="${hydeLua}"' \
         --replace-fail 'python_activate() {' 'python_activate() { return 0'
+      # hyde-shell drops the pypr command that finds no daemon and only starts one; pass the command on once the daemon opens its socket
+      substituteInPlace Configs/.local/bin/hyde-shell \
+        --replace-fail 'exec app.sh -t service pypr' 'app.sh -t service pypr || exit
+            for _ in {1..100}; do [[ -S "$socket_path" ]] && break; sleep 0.05; done
+            (($# == 0)) || exec pypr "$@"'
       # Nix provides both environments, so `hyde-shell reload` must not rebuild them with uv and luarocks
       substituteInPlace Configs/.local/lib/hyde/reload.py \
         --replace-fail '    "python": reload_python,' "" \

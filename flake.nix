@@ -222,6 +222,14 @@
           ${hydeShell} shaders --set ${cfg.shaders.active}
           ${hydeShell} open --help >/dev/null
 
+          # The pypr command that has to start the daemon still reaches pypr; the stub stands in for pypr
+          mkdir -p bin $HOME/.config/pypr
+          touch $HOME/.config/pypr/config.toml
+          printf '#!/bin/sh\necho "$@" >%s\n' "$PWD/pypr-args" >bin/pypr
+          chmod +x bin/pypr
+          USER=$(id -un) PATH=$PWD/bin:$PATH ${hydeShell} pypr toggle console
+          grep -qx 'toggle console' pypr-args
+
           HYPRLAND_CONFIG=$HOME/.local/share/hypr/hyde.lua Hyprland --verify-config
           Hyprland --verify-config
           touch $out
